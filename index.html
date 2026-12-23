@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Priority Tasks</title>
+
+  <!-- Mobile App / PWA Meta Tags -->
+  <meta name="application-name" content="Priority Tasks" />
+  <meta name="apple-mobile-web-app-title" content="Priority Tasks" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="Organize your day. Focus on what matters." />
+
+  <!-- Embedded SVG App Icon & Dynamic Manifest -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23111827'/%3E%3Ccircle cx='164' cy='196' r='26' fill='%23f43f5e'/%3E%3Crect x='218' y='180' width='146' height='32' rx='16' fill='%23f8fafc'/%3E%3Ccircle cx='164' cy='316' r='26' fill='%2338bdf8'/%3E%3Crect x='218' y='300' width='116' height='32' rx='16' fill='%2394a3b8'/%3E%3C/svg%3E"
+  />
+  <link
+    rel="apple-touch-icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23111827'/%3E%3Ccircle cx='164' cy='196' r='26' fill='%23f43f5e'/%3E%3Crect x='218' y='180' width='146' height='32' rx='16' fill='%23f8fafc'/%3E%3Ccircle cx='164' cy='316' r='26' fill='%2338bdf8'/%3E%3Crect x='218' y='300' width='116' height='32' rx='16' fill='%2394a3b8'/%3E%3C/svg%3E"
+  />
+  <link id="pwa-manifest" rel="manifest" />
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-page: #0b0f19;
+      --bg-card: #161e2e;
+      --bg-card-hover: #1c263b;
+      --bg-input: #111827;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-subtle: #1e293b;
+
+      /* Important Section Accents (Subtle Dark Coral/Red) */
+      --important-bg: #15121a;
+      --important-border: rgba(244, 63, 94, 0.22);
+      --important-accent: #f43f5e;
+      --important-drop-bg: rgba(244, 63, 94, 0.14);
+      --important-drop-border: #fb7185;
+
+      /* Unimportant Section Accents (Subtle Dark Slate/Blue) */
+      --unimportant-bg: #101622;
+      --unimportant-border: rgba(56, 189, 248, 0.2);
+      --unimportant-accent: #38bdf8;
+      --unimportant-drop-bg: rgba(56, 189, 248, 0.14);
+      --unimportant-drop-border: #7dd3fc;
+
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-drag: 0 14px 30px rgba(0, 0, 0, 0.55);
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 7px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      color-scheme: dark;
+      background-color: var(--bg-page);
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100dvh;
+      padding: calc(2rem + env(safe-area-inset-top)) 1.25rem calc(2rem + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .app-header {
+      text-align: center;
+      margin-bottom: 1.85rem;
+    }
+
+    .app-header h1 {
+      font-size: 1.875rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    /* Add Task Form */
+    .task-form {
+      display: flex;
+      gap: 0.7rem;
+      max-width: 620px;
+      margin: 0 auto 2rem;
+    }
+
+    .task-input {
+      flex: 1;
+      padding: 0.82rem 1rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .task-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .task-input:focus {
+      border-color: #475569;
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.14);
+    }
+
+    .add-btn {
+      padding: 0.82rem 1.35rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0b0f19;
+      background-color: #f8fafc;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .add-btn:hover {
+      background-color: #e2e8f0;
+    }
+
+    .add-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Board Layout */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* Task Columns */
+    .task-column {
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .important-column {
+      background-color: var(--important-bg);
+      border: 1px solid var(--important-border);
+      border-top: 3px solid var(--important-accent);
+    }
+
+    .unimportant-column {
+      background-color: var(--unimportant-bg);
+      border: 1px solid var(--unimportant-border);
+      border-top: 3px solid var(--unimportant-accent);
+    }
+
+    /* Drop Zone Active Highlight */
+    .important-column.drag-over {
+      background-color: var(--important-drop-bg);
+      border-color: var(--important-drop-border);
+    }
+
+    .unimportant-column.drag-over {
+      background-color: var(--unimportant-drop-bg);
+      border-color: var(--unimportant-drop-border);
+    }
+
+    .column-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .column-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .accent-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .important-dot {
+      background-color: var(--important-accent);
+    }
+
+    .unimportant-dot {
+      background-color: var(--unimportant-accent);
+    }
+
+    .column-header h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .task-count {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background-color: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    /* Task List */
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex: 1;
+      min-height: 260px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      padding: 2.5rem 1rem;
+      border: 1px dashed rgba(148, 163, 184, 0.22);
+      border-radius: var(--radius-md);
+      pointer-events: none;
+    }
+
+    /* Task Card */
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.78rem 0.85rem;
+      box-shadow: var(--shadow-sm);
+      cursor: grab;
+      user-select: none;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .task-item:hover {
+      background-color: var(--bg-card-hover);
+      border-color: #334155;
+    }
+
+    .task-item:active {
+      cursor: grabbing;
+    }
+
+    .task-item.dragging {
+      opacity: 0.45;
+      box-shadow: var(--shadow-drag);
+    }
+
+    /* Drag Handle (helps mobile touch dragging) */
+    .drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: grab;
+      touch-action: none;
+      padding: 0.15rem;
+      flex-shrink: 0;
+    }
+
+    /* Checkbox */
+    .task-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Task Text & Inline Edit */
+    .task-text {
+      flex: 1;
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      word-break: break-word;
+      cursor: text;
+      padding: 0.12rem 0.25rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .task-text:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-edit-input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      background-color: var(--bg-input);
+      border: 1px solid #475569;
+      border-radius: var(--radius-sm);
+      padding: 0.25rem 0.5rem;
+      outline: none;
+    }
+
+    /* Action Buttons */
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.delete-btn:hover {
+      background-color: rgba(244, 63, 94, 0.18);
+      color: #fb7185;
+    }
+
+    /* Mobile Drag Clone */
+    .touch-drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.92;
+      transform: scale(1.02);
+      box-shadow: var(--shadow-drag);
+      border-color: #64748b;
+    }
+
+    /* Responsive Layout */
+    @media (max-width: 768px) {
+      body {
+        padding: calc(1.4rem + env(safe-area-inset-top)) 1rem calc(1.75rem + env(safe-area-inset-bottom));
+      }
+
+      .board {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+      }
+
+      .task-column {
+        min-height: 220px;
+        padding: 1.05rem;
+      }
+
+      .task-list {
+        min-height: 140px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-header h1 {
+        font-size: 1.55rem;
+      }
+
+      .task-form {
+        flex-direction: column;
+      }
+
+      .add-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <h1>Priority Tasks</h1>
+      <p class="subtitle">Organize your day. Focus on what matters.</p>
+    </header>
+
+    <form id="task-form" class="task-form" autocomplete="off">
+      <input
+        type="text"
+        id="task-input"
+        class="task-input"
+        placeholder="Enter task name..."
+        aria-label="Enter task name"
+        maxlength="200"
+      />
+      <button type="submit" class="add-btn">Add Task</button>
+    </form>
+
+    <main class="board">
+      <section
+        class="task-column important-column"
+        data-category="important"
+        aria-labelledby="important-heading"
+      >
+        <div class="column-header">
+          <div class="column-title-group">
+            <span class="accent-dot important-dot" aria-hidden="true"></span>
+            <h2 id="important-heading">Important Tasks</h2>
+          </div>
+          <span id="important-count" class="task-count">0</span>
+        </div>
+
+        <ul
+          id="important-list"
+          class="task-list"
+          data-category="important"
+        ></ul>
+      </section>
+
+      <section
+        class="task-column unimportant-column"
+        data-category="unimportant"
+        aria-labelledby="unimportant-heading"
+      >
+        <div class="column-header">
+          <div class="column-title-group">
+            <span class="accent-dot unimportant-dot" aria-hidden="true"></span>
+            <h2 id="unimportant-heading">Unimportant Tasks</h2>
+          </div>
+          <span id="unimportant-count" class="task-count">0</span>
+        </div>
+
+        <ul
+          id="unimportant-list"
+          class="task-list"
+          data-category="unimportant"
+        ></ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      /* --- 1. Single-File PWA Setup (Installable on Mobile) --- */
+      function initPWA() {
+        const iconSvg =
+          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23111827'/%3E%3Ccircle cx='164' cy='196' r='26' fill='%23f43f5e'/%3E%3Crect x='218' y='180' width='146' height='32' rx='16' fill='%23f8fafc'/%3E%3Ccircle cx='164' cy='316' r='26' fill='%2338bdf8'/%3E%3Crect x='218' y='300' width='116' height='32' rx='16' fill='%2394a3b8'/%3E%3C/svg%3E";
+
+        const manifest = {
+          name: "Priority Tasks",
+          short_name: "Priority Tasks",
+          description: "Organize your day. Focus on what matters.",
+          start_url: window.location.href,
+          display: "standalone",
+          background_color: "#0b0f19",
+          theme_color: "#0b0f19",
+          orientation: "portrait-primary",
+          icons: [
+            {
+              src: iconSvg,
+              sizes: "192x192",
+              type: "image/svg+xml",
+              purpose: "any maskable",
+            },
+            {
+              src: iconSvg,
+              sizes: "512x512",
+              type: "image/svg+xml",
+              purpose: "any maskable",
+            },
+          ],
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], {
+          type: "application/manifest+json",
+        });
+        const manifestEl = document.getElementById("pwa-manifest");
+        if (manifestEl) {
+          manifestEl.href = URL.createObjectURL(manifestBlob);
+        }
+
+        // Register lightweight offline service worker when served over HTTP(S)
+        if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+          const swCode = `
+            const CACHE_NAME = 'priority-tasks-cache-v1';
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.origin + '/']).catch(() => {}))
+              );
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                fetch(event.request)
+                  .then((res) => {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                    return res;
+                  })
+                  .catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          try {
+            const swBlob = new Blob([swCode], { type: "application/javascript" });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+          } catch (_) {}
+        }
+      }
+
+      /* --- 2. Core Task Manager Logic --- */
+      const STORAGE_KEY = "priority_tasks_v1";
+
+      const taskForm = document.getElementById("task-form");
+      const taskInput = document.getElementById("task-input");
+      const importantList = document.getElementById("important-list");
+      const unimportantList = document.getElementById("unimportant-list");
+      const importantCount = document.getElementById("important-count");
+      const unimportantCount = document.getElementById("unimportant-count");
+      const columns = document.querySelectorAll(".task-column");
+
+      let tasks = loadTasks();
+      let draggedTaskId = null;
+
+      function loadTasks() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveTasks() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      }
+
+      function createId() {
+        return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function addTask(title) {
+        const trimmed = title.trim();
+        if (!trimmed) return;
+
+        tasks.push({
+          id: createId(),
+          title: trimmed,
+          category: "important",
+          completed: false,
+        });
+
+        saveTasks();
+        render();
+      }
+
+      function toggleTask(id) {
+        const task = tasks.find((item) => item.id === id);
+        if (!task) return;
+
+        task.completed = !task.completed;
+        saveTasks();
+        render();
+      }
+
+      function deleteTask(id) {
+        tasks = tasks.filter((item) => item.id !== id);
+        saveTasks();
+        render();
+      }
+
+      function updateTaskTitle(id, newTitle) {
+        const trimmed = newTitle.trim();
+        const task = tasks.find((item) => item.id === id);
+        if (!task) return;
+
+        if (trimmed) {
+          task.title = trimmed;
+          saveTasks();
+        }
+        render();
+      }
+
+      function startEditing(taskItem, task) {
+        const textEl = taskItem.querySelector(".task-text");
+        if (!textEl) return;
+
+        taskItem.draggable = false;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "task-edit-input";
+        input.value = task.title;
+        input.maxLength = 200;
+
+        let committed = false;
+        const commit = () => {
+          if (committed) return;
+          committed = true;
+          updateTaskTitle(task.id, input.value);
+        };
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+          } else if (e.key === "Escape") {
+            committed = true;
+            render();
+          }
+        });
+
+        input.addEventListener("blur", commit);
+
+        textEl.replaceWith(input);
+        input.focus();
+        input.select();
+      }
+
+      function syncOrderFromDOM(movedId, targetCategory) {
+        const movedTask = tasks.find((t) => t.id === movedId);
+        if (!movedTask) return;
+
+        movedTask.category = targetCategory;
+
+        const orderedIds = [
+          ...importantList.querySelectorAll(".task-item"),
+          ...unimportantList.querySelectorAll(".task-item"),
+        ].map((el) => el.dataset.id);
+
+        tasks.sort((a, b) => orderedIds.indexOf(a.id) - orderedIds.indexOf(b.id));
+
+        saveTasks();
+        render();
+      }
+
+      function getDragAfterElement(container, y) {
+        const draggableElements = [
+          ...container.querySelectorAll(".task-item:not(.dragging)"),
+        ];
+
+        return draggableElements.reduce(
+          (closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+              return { offset, element: child };
+            }
+            return closest;
+          },
+          { offset: Number.NEGATIVE_INFINITY, element: null }
+        ).element;
+      }
+
+      function moveDraggingElement(clientX, clientY, draggingEl) {
+        let hoveredColumn = null;
+        columns.forEach((col) => {
+          const rect = col.getBoundingClientRect();
+          const isInside =
+            clientX >= rect.left &&
+            clientX <= rect.right &&
+            clientY >= rect.top &&
+            clientY <= rect.bottom;
+
+          col.classList.toggle("drag-over", isInside);
+          if (isInside) hoveredColumn = col;
+        });
+
+        if (!hoveredColumn) return null;
+
+        const list = hoveredColumn.querySelector(".task-list");
+        const emptyPlaceholder = list.querySelector(".empty-state");
+        if (emptyPlaceholder) emptyPlaceholder.remove();
+
+        const afterElement = getDragAfterElement(list, clientY);
+        if (afterElement == null) {
+          list.appendChild(draggingEl);
+        } else {
+          list.insertBefore(draggingEl, afterElement);
+        }
+
+        return hoveredColumn.dataset.category;
+      }
+
+      /* --- 3. Touch Drag Support for Mobile Devices --- */
+      function attachTouchDrag(handle, li, task) {
+        let ghost = null;
+        let activeCategory = task.category;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        handle.addEventListener(
+          "touchstart",
+          (e) => {
+            if (e.touches.length !== 1) return;
+            const touch = e.touches[0];
+            const rect = li.getBoundingClientRect();
+
+            offsetX = touch.clientX - rect.left;
+            offsetY = touch.clientY - rect.top;
+            activeCategory = task.category;
+
+            ghost = li.cloneNode(true);
+            ghost.classList.add("touch-drag-ghost");
+            ghost.style.width = `${rect.width}px`;
+            ghost.style.left = `${rect.left}px`;
+            ghost.style.top = `${rect.top}px`;
+            document.body.appendChild(ghost);
+
+            li.classList.add("dragging");
+          },
+          { passive: true }
+        );
+
+        handle.addEventListener(
+          "touchmove",
+          (e) => {
+            if (!ghost || e.touches.length !== 1) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+
+            ghost.style.left = `${touch.clientX - offsetX}px`;
+            ghost.style.top = `${touch.clientY - offsetY}px`;
+
+            const newCat = moveDraggingElement(touch.clientX, touch.clientY, li);
+            if (newCat) activeCategory = newCat;
+          },
+          { passive: false }
+        );
+
+        const endTouchDrag = () => {
+          if (!ghost) return;
+          ghost.remove();
+          ghost = null;
+          li.classList.remove("dragging");
+          columns.forEach((col) => col.classList.remove("drag-over"));
+          syncOrderFromDOM(task.id, activeCategory);
+        };
+
+        handle.addEventListener("touchend", endTouchDrag);
+        handle.addEventListener("touchcancel", endTouchDrag);
+      }
+
+      /* --- 4. Render Task Item --- */
+      function createTaskElement(task) {
+        const li = document.createElement("li");
+        li.className = `task-item${task.completed ? " completed" : ""}`;
+        li.draggable = true;
+        li.dataset.id = task.id;
+
+        // Drag Handle
+        const handle = document.createElement("span");
+        handle.className = "drag-handle";
+        handle.title = "Drag to move";
+        handle.setAttribute("aria-hidden", "true");
+        handle.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="9" cy="6" r="1.8"></circle>
+            <circle cx="15" cy="6" r="1.8"></circle>
+            <circle cx="9" cy="12" r="1.8"></circle>
+            <circle cx="15" cy="12" r="1.8"></circle>
+            <circle cx="9" cy="18" r="1.8"></circle>
+            <circle cx="15" cy="18" r="1.8"></circle>
+          </svg>
+        `;
+        attachTouchDrag(handle, li, task);
+
+        // Checkbox
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "task-checkbox";
+        checkbox.checked = task.completed;
+        checkbox.setAttribute("aria-label", `Mark "${task.title}" as completed`);
+        checkbox.addEventListener("change", () => toggleTask(task.id));
+
+        // Task Title
+        const span = document.createElement("span");
+        span.className = "task-text";
+        span.textContent = task.title;
+        span.title = "Click to edit";
+        span.addEventListener("click", () => startEditing(li, task));
+
+        // Actions
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "icon-btn edit-btn";
+        editBtn.title = "Edit task";
+        editBtn.setAttribute("aria-label", `Edit "${task.title}"`);
+        editBtn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        `;
+        editBtn.addEventListener("click", () => startEditing(li, task));
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "icon-btn delete-btn";
+        deleteBtn.title = "Delete task";
+        deleteBtn.setAttribute("aria-label", `Delete "${task.title}"`);
+        deleteBtn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+        `;
+        deleteBtn.addEventListener("click", () => deleteTask(task.id));
+
+        actions.append(editBtn, deleteBtn);
+        li.append(handle, checkbox, span, actions);
+
+        // Native HTML5 Drag and Drop Events
+        li.addEventListener("dragstart", (e) => {
+          draggedTaskId = task.id;
+          li.classList.add("dragging");
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", task.id);
+        });
+
+        li.addEventListener("dragend", () => {
+          draggedTaskId = null;
+          li.classList.remove("dragging");
+          columns.forEach((col) => col.classList.remove("drag-over"));
+        });
+
+        return li;
+      }
+
+      /* --- 5. Native HTML5 Drag & Drop Setup --- */
+      function initDragAndDrop() {
+        columns.forEach((column) => {
+          const list = column.querySelector(".task-list");
+          const targetCategory = column.dataset.category;
+
+          column.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            column.classList.add("drag-over");
+
+            const draggingEl = document.querySelector(".task-item.dragging");
+            if (!draggingEl) return;
+
+            const emptyPlaceholder = list.querySelector(".empty-state");
+            if (emptyPlaceholder) emptyPlaceholder.remove();
+
+            const afterElement = getDragAfterElement(list, e.clientY);
+            if (afterElement == null) {
+              list.appendChild(draggingEl);
+            } else {
+              list.insertBefore(draggingEl, afterElement);
+            }
+          });
+
+          column.addEventListener("dragleave", (e) => {
+            if (!column.contains(e.relatedTarget)) {
+              column.classList.remove("drag-over");
+            }
+          });
+
+          column.addEventListener("drop", (e) => {
+            e.preventDefault();
+            column.classList.remove("drag-over");
+
+            const id = draggedTaskId || e.dataTransfer.getData("text/plain");
+            if (!id) return;
+
+            syncOrderFromDOM(id, targetCategory);
+          });
+        });
+      }
+
+      /* --- 6. Render Lists --- */
+      function render() {
+        importantList.innerHTML = "";
+        unimportantList.innerHTML = "";
+
+        const importantTasks = tasks.filter((t) => t.category === "important");
+        const unimportantTasks = tasks.filter((t) => t.category === "unimportant");
+
+        importantCount.textContent = importantTasks.length;
+        unimportantCount.textContent = unimportantTasks.length;
+
+        if (importantTasks.length === 0) {
+          importantList.innerHTML = `<li class="empty-state">No important tasks yet. Add one above or drag a task here.</li>`;
+        } else {
+          importantTasks.forEach((task) => {
+            importantList.appendChild(createTaskElement(task));
+          });
+        }
+
+        if (unimportantTasks.length === 0) {
+          unimportantList.innerHTML = `<li class="empty-state">Drag lower-priority tasks here to declutter your focus.</li>`;
+        } else {
+          unimportantTasks.forEach((task) => {
+            unimportantList.appendChild(createTaskElement(task));
+          });
+        }
+      }
+
+      taskForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        addTask(taskInput.value);
+        taskInput.value = "";
+        taskInput.focus();
+      });
+
+      initPWA();
+      initDragAndDrop();
+      render();
+    })();
+  </script>
+</body>
+</html>
